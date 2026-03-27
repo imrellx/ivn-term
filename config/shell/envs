@@ -1,0 +1,32 @@
+# managed by ivn-term — shared environment variables (bash + zsh)
+
+# Editor
+export EDITOR=nvim
+export VISUAL=nvim
+
+# XDG base directories
+export XDG_CONFIG_HOME="${HOME}/.config"
+export XDG_DATA_HOME="${HOME}/.local/share"
+export XDG_CACHE_HOME="${HOME}/.cache"
+export XDG_STATE_HOME="${HOME}/.local/state"
+
+# PATH additions
+_prepend_path() {
+  case ":${PATH}:" in
+    *:"$1":*) ;;
+    *) export PATH="$1:${PATH}" ;;
+  esac
+}
+
+_prepend_path "${HOME}/.local/bin"
+
+# Homebrew (macOS Apple Silicon, macOS Intel, Linux)
+if [ -d "/opt/homebrew" ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -d "/usr/local/Homebrew" ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+elif [ -d "/home/linuxbrew/.linuxbrew" ]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
+unset -f _prepend_path

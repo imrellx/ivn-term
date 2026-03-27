@@ -1,0 +1,34 @@
+# managed by ivn-term — shared aliases (bash + zsh)
+
+# eza (modern ls)
+alias ls='eza'
+alias ll='eza -la --git --icons'
+alias la='eza -a'
+alias lt='eza --tree --level=2'
+
+# Navigation
+alias ..='cd ..'
+alias ...='cd ../..'
+
+# Git
+alias gs='git status'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gl='git log --oneline'
+alias gd='git diff'
+alias gco='git checkout'
+
+# Docker
+alias dk='docker'
+alias dkc='docker compose'
+
+# Editor
+alias v='nvim'
+alias vi='nvim'
+
+# Misc
+if command -v bat >/dev/null 2>&1; then
+  alias cat='bat --style=plain'
+fi
+alias grep='grep --color=auto'
