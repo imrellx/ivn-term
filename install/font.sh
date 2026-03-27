@@ -28,17 +28,27 @@ case "$PLATFORM" in
     TMP_ZIP="$(mktemp /tmp/IBMPlexMono-XXXXXX.zip)"
 
     echo "Downloading BlexMono Nerd Font..."
-    curl -fsSL -o "$TMP_ZIP" "$ZIP_URL"
+    if ! curl -fsSL -o "$TMP_ZIP" "$ZIP_URL"; then
+      echo "WARNING: Failed to download Nerd Font — URL may be unreachable: $ZIP_URL" >&2
+      rm -f "$TMP_ZIP"
+      exit 0
+    fi
 
     mkdir -p "$FONT_DIR"
 
     echo "Extracting to $FONT_DIR..."
-    unzip -o -q "$TMP_ZIP" -d "$FONT_DIR"
+    if ! unzip -o -q "$TMP_ZIP" -d "$FONT_DIR"; then
+      echo "WARNING: Failed to extract Nerd Font — zip may be corrupt or incomplete" >&2
+      rm -f "$TMP_ZIP"
+      exit 0
+    fi
 
     rm -f "$TMP_ZIP"
 
     echo "Rebuilding font cache..."
-    fc-cache -fv
+    if ! fc-cache -fv; then
+      echo "WARNING: fc-cache failed — font is installed but cache will rebuild on next login" >&2
+    fi
 
     echo "BlexMono Nerd Font installed."
     ;;
