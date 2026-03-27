@@ -1,0 +1,13 @@
+# managed by ivn-term
+
+theme = "flexoki_dark"
+
+[editor]
+line-number = "relative"
+mouse = true
+cursorline = true
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"

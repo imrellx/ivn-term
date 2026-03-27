@@ -1,0 +1,17 @@
+# managed by ivn-term
+# user.name and user.email are set by ivn-term-setup, not here
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[core]
+	editor = nvim
+
+[diff]
+	colorMoved = default

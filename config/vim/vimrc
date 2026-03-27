@@ -1,0 +1,16 @@
+" managed by ivn-term
+set number relativenumber
+set mouse=a
+set tabstop=4 shiftwidth=4 expandtab
+set ignorecase smartcase
+set incsearch hlsearch
+set termguicolors
+set background=dark
+syntax on
+filetype plugin indent on
+
+" Try flexoki-dark if available, fall back to a decent built-in
+silent! colorscheme flexoki-dark
+if !exists('g:colors_name') || g:colors_name !=# 'flexoki-dark'
+  colorscheme habamax
+endif
