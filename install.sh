@@ -298,7 +298,10 @@ step_08_deploy_configs() {
 
   # Deploy config/ into ~/.config/
   mkdir -p "$HOME/.config"
-  rsync -a "$config_src/" "$HOME/.config/"
+  if ! rsync -a "$config_src/" "$HOME/.config/"; then
+    error "Failed to deploy configs — check permissions on ~/.config/"
+    return 1
+  fi
   success "Configs deployed to ~/.config/"
 
   # Deploy .bashrc and .zshrc with backup
@@ -342,7 +345,10 @@ step_09_deploy_bin() {
 
   for script in "$bin_src"/*; do
     [[ -f "$script" ]] || continue
-    cp "$script" "$bin_dest/"
+    if ! cp "$script" "$bin_dest/"; then
+      warn "Failed to deploy $(basename "$script")"
+      continue
+    fi
     chmod +x "$bin_dest/$(basename "$script")"
   done
 
