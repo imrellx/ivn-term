@@ -1,6 +1,22 @@
 # managed by ivn-term — bash readline settings
 
-set show-all-if-ambiguous on
+# Completion behavior
 set completion-ignore-case on
+set completion-prefix-display-length 2
+set show-all-if-ambiguous on
+set show-all-if-unmodified on
+set skip-completed-text on
+set completion-query-items 200
+set page-completions off
+
+# Display
 set colored-stats on
+set visible-stats on
 set mark-symlinked-directories on
+set match-hidden-files off
+
+# Arrow keys — history search by prefix
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\e[C": forward-char
+"\e[D": backward-char

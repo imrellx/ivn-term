@@ -1,7 +1,32 @@
-# managed by ivn-term — zsh setopt settings
+# managed by ivn-term — zsh options and completion settings
+
+# Keybinding mode
+bindkey -e
+
+# Unicode
+setopt COMBINING_CHARS
+
+# Completion behavior
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=* l:|=*'
+setopt MENU_COMPLETE
+setopt AUTO_MENU
+setopt COMPLETE_IN_WORD
+setopt ALWAYS_TO_END
+zstyle ':completion:*' match-hidden-files off
+zstyle ':completion:*' list-prompt ''
+zstyle ':completion:*' select-prompt ''
+zstyle ':completion:*' file-list all
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# Arrow keys — history search by prefix
+bindkey "^[[A" history-search-backward
+bindkey "^[[B" history-search-forward
+bindkey "^[[C" forward-char
+bindkey "^[[D" backward-char
 
 # Directory navigation
 setopt auto_cd
+setopt CHASE_LINKS
 
 # Corrections
 setopt correct
@@ -12,9 +37,15 @@ setopt extended_glob
 # No terminal bell
 setopt no_beep
 
+# Interactive behavior
+setopt INTERACTIVE_COMMENTS
+
 # History
 setopt hist_ignore_dups
+setopt HIST_IGNORE_ALL_DUPS
 setopt hist_ignore_space
+setopt HIST_REDUCE_BLANKS
+setopt HIST_VERIFY
 setopt share_history
 setopt append_history
 

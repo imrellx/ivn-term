@@ -44,7 +44,7 @@ PACKAGES=(
   btop
   jq
   gum
-  tldr
+  tealdeer
 
   # Development tools
   lazygit
