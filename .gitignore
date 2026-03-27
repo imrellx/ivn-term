@@ -2,7 +2,9 @@
 tmp/
 
 # AI agent working files
-.claude/settings.local.json
+.claude/
+do-work/
+plans/
 progress.txt
 .last-branch
 .task_outputs/
