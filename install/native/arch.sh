@@ -29,17 +29,29 @@ PACKAGES=(
 )
 
 echo "==> Refreshing package database..."
-sudo pacman -Syy --noconfirm
+if ! sudo pacman -Syy --noconfirm; then
+  echo "ERROR: Failed to refresh package database. Re-run manually:" >&2
+  echo "  sudo pacman -Syy --noconfirm" >&2
+  exit 1
+fi
 
 echo "==> Installing native packages via pacman..."
-sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"
+if ! sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"; then
+  echo "ERROR: Package install failed. Re-run manually:" >&2
+  echo "  sudo pacman -S --needed --noconfirm ${PACKAGES[*]}" >&2
+  exit 1
+fi
 
 # --- Post-install: Docker ---
 echo "==> Enabling and starting Docker..."
-sudo systemctl enable --now docker
+if ! sudo systemctl enable --now docker; then
+  echo "WARNING: Failed to enable Docker — run: sudo systemctl enable --now docker" >&2
+fi
 
 echo "==> Adding $USER to docker group..."
-sudo usermod -aG docker "$USER"
+if ! sudo usermod -aG docker "$USER"; then
+  echo "WARNING: Failed to add $USER to docker group — run: sudo usermod -aG docker \$USER" >&2
+fi
 
 echo ""
 echo "Done. Log out and back in for docker group membership to take effect."
