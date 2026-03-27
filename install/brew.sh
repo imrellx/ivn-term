@@ -64,6 +64,24 @@ PACKAGES=(
 )
 
 echo "Installing Homebrew packages..."
-brew install "${PACKAGES[@]}"
 
-echo "Homebrew packages installed."
+failed_packages=()
+
+for pkg in "${PACKAGES[@]}"; do
+  echo "-> brew install $pkg"
+  if ! brew install "$pkg" 2>&1; then
+    echo "WARNING: $pkg install failed — skipping"
+    failed_packages+=("$pkg")
+  fi
+done
+
+if [[ ${#failed_packages[@]} -gt 0 ]]; then
+  echo ""
+  echo "WARNING: The following packages failed to install:"
+  for pkg in "${failed_packages[@]}"; do
+    echo "  - $pkg"
+  done
+  echo "These can be retried later with: brew install <package>"
+fi
+
+echo "Homebrew packages done."
