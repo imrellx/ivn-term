@@ -18,3 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Ghostty config (config-only) — flexoki-dark ANSI palette definition
 - Configs for helix, vim, git, mise, sesh, superfile, opencode
 - Bin utility scripts: ivn-term-refresh, ivn-term-setup, ivn-term-ssh, ivn-term-theme
+
+### Fixed
+- Non-interactive install support: `IVN_SHELL_CHOICE` and `IVN_SKIP_SETUP` env vars, TTY detection fallbacks
+- Missing native packages: rsync, unzip, zsh, fontconfig added to all distro scripts
+- Fedora: replaced "Development Tools" group install with individual packages (gcc, g++, make)
+- Fedora: DNF5 docker repo syntax (`addrepo --overwrite --from-repofile=`)
+- Arch: stale package database — forced refresh before install
+- mise: resilient runtime installs — individual failures no longer kill the script
+- mise: auto-trust config files for shared filesystem environments (`MISE_YES=1`)

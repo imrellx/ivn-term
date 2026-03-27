@@ -257,22 +257,38 @@ Tools where the config ships with the repo but the binary is NOT installed by th
 
 ## Flexoki-Dark Theme Map
 
-Flexoki-dark is the default theme, baked into every config. No theme picker on first install.
+Flexoki-dark is the default theme. No theme picker on first install.
+
+### Theming strategy: terminal-first ANSI passthrough
+
+Following the omaterm/omadots approach: most tools use ANSI named colors and inherit their palette from the terminal emulator. Flexoki-dark is set once at the terminal level (ghostty config defines the ANSI palette), and everything else picks it up automatically. Only neovim has its own colorscheme.
+
+### ANSI passthrough tools (inherit from terminal — do NOT hard-code flexoki colors):
 
 | Tool | Config file | How theme is applied |
 |------|------------|---------------------|
-| neovim | config/nvim/ | Colorscheme plugin + LazyVim config |
-| vim | config/vim/ | Colorscheme in vimrc |
-| helix | config/helix/config.toml | `theme = "flexoki_dark"` (built-in) |
-| tmux | config/tmux/tmux.conf | Status bar colors, pane borders using flexoki palette |
-| starship | config/starship.toml | Prompt segment colors matching flexoki palette |
-| yazi | config/yazi/ | Theme file with flexoki colors |
-| btop | config/btop/btop.conf | Color theme setting |
-| lazygit | config/lazygit/config.yml | Theme colors in config |
-| ghostty | config/ghostty/ | Color scheme in ghostty config (config-only — no binary) |
-| superfile | config/superfile/ | Theme config |
+| tmux | config/tmux/tmux.conf | ANSI named colors (`blue`, `black`, `brightblack`, `default`). `bg=default`. |
+| starship | config/starship.toml | ANSI named colors (`cyan`, `red`). No hex. |
+| btop | config/btop/btop.conf | `color_theme = "TTY"`, `force_tty = true`. Pure ANSI. |
+| lazygit | config/lazygit/config.yml | Empty config — uses defaults (ANSI). |
 
-The optional `ivn-term-theme` script allows switching themes for experimentation, but flexoki-dark is always the default.
+### Tools with their own colorscheme:
+
+| Tool | Config file | How theme is applied |
+|------|------------|---------------------|
+| neovim | config/nvim/ | Colorscheme plugin + LazyVim config. Transparency plugin strips backgrounds so terminal BG bleeds through. |
+| ghostty | config/ghostty/ | Flexoki-dark ANSI palette (hex values). Config-only — no binary. This is where the palette is defined. |
+
+### New tools (not in omaterm/omadots — need configs):
+
+| Tool | Config file | How theme is applied |
+|------|------------|---------------------|
+| vim | config/vim/ | Flexoki-dark colorscheme in vimrc |
+| helix | config/helix/config.toml | `theme = "flexoki_dark"` (built-in) |
+| yazi | config/yazi/ | TBD — research ANSI support vs theme file |
+| superfile | config/superfile/ | TBD — research ANSI support vs theme file |
+
+The optional `ivn-term-theme` script allows switching neovim's colorscheme for experimentation, but flexoki-dark is always the default.
 
 ---
 

@@ -18,10 +18,14 @@ PACKAGES=(
   openssl-devel
   libyaml-devel
   kitty-terminfo
+  rsync
+  unzip
+  zsh
+  fontconfig
 )
 
-echo "==> Installing development tools group..."
-sudo dnf group install -y "Development Tools"
+echo "==> Installing development tools..."
+sudo dnf install -y gcc gcc-c++ make automake autoconf
 
 echo "==> Installing native packages via dnf..."
 sudo dnf install -y "${PACKAGES[@]}"
@@ -29,7 +33,12 @@ sudo dnf install -y "${PACKAGES[@]}"
 # --- Docker CE (requires external repo on Fedora) ---
 echo "==> Adding Docker CE repository..."
 sudo dnf -y install dnf-plugins-core
-sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
+# DNF5 (Fedora 41+) uses different syntax for adding repos
+if dnf config-manager addrepo --help &>/dev/null 2>&1; then
+  sudo dnf config-manager addrepo --overwrite --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+else
+  sudo dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo
+fi
 
 echo "==> Installing Docker CE..."
 sudo dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin

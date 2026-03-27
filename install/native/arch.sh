@@ -22,7 +22,14 @@ PACKAGES=(
   openssl
   libyaml
   kitty-terminfo
+  rsync
+  unzip
+  zsh
+  fontconfig
 )
+
+echo "==> Refreshing package database..."
+sudo pacman -Syy --noconfirm
 
 echo "==> Installing native packages via pacman..."
 sudo pacman -S --needed --noconfirm "${PACKAGES[@]}"

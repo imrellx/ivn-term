@@ -22,6 +22,10 @@ PACKAGES=(
   libssl-dev
   libyaml-dev
   kitty-terminfo
+  rsync
+  unzip
+  zsh
+  fontconfig
 )
 
 echo "==> Updating package index..."

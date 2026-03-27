@@ -222,6 +222,7 @@ step_05_install_mise() {
   curl -fsSL https://mise.run | sh
 
   # Make mise available in this session
+  export MISE_YES=1
   if [[ -f "$HOME/.local/bin/mise" ]]; then
     eval "$("$HOME/.local/bin/mise" activate bash)"
   fi
@@ -320,10 +321,14 @@ step_10_shell_choice() {
   current_shell="$(basename "${SHELL:-/bin/bash}")"
 
   local choice
-  if command_exists gum; then
+  # Non-interactive override (for automated testing)
+  if [[ -n "${IVN_SHELL_CHOICE:-}" ]]; then
+    choice="$IVN_SHELL_CHOICE"
+    info "Using IVN_SHELL_CHOICE=$choice"
+  elif command_exists gum; then
     info "Select your default login shell:"
     choice="$(gum choose bash zsh)" || choice=""
-  else
+  elif [[ -t 0 ]]; then
     printf "Default shell — (b)ash or (z)sh? [current: %s]: " "$current_shell" >&2
     read -r answer
     case "$answer" in
@@ -331,6 +336,9 @@ step_10_shell_choice() {
       b|bash|"") choice="bash" ;;
       *) choice="bash" ;;
     esac
+  else
+    info "Non-interactive mode — keeping current shell ($current_shell)"
+    return
   fi
 
   if [[ -z "$choice" ]]; then
@@ -366,6 +374,12 @@ step_10_shell_choice() {
 step_11_interactive_setup() {
   step "Step 11/11 — Interactive setup"
 
+  # Non-interactive override (for automated testing)
+  if [[ "${IVN_SKIP_SETUP:-}" == "1" ]]; then
+    info "IVN_SKIP_SETUP=1 — skipping interactive setup"
+    return
+  fi
+
   local setup_bin="$HOME/.local/bin/ivn-term-setup"
 
   if [[ ! -x "$setup_bin" ]]; then
@@ -380,13 +394,16 @@ step_11_interactive_setup() {
     else
       run_setup=false
     fi
-  else
+  elif [[ -t 0 ]]; then
     printf "Run first-boot setup? (git identity, gh auth, tailscale) [y/N]: " >&2
     read -r answer
     case "$answer" in
       y|Y|yes) run_setup=true ;;
       *) run_setup=false ;;
     esac
+  else
+    info "Non-interactive mode — skipping setup"
+    return
   fi
 
   if [[ "$run_setup" == true ]]; then
@@ -402,6 +419,9 @@ step_11_interactive_setup() {
 
 main() {
   printf "\n${_bold}ivn-term${_reset} — terminal bootstrap\n\n" >&2
+
+  # Auto-trust mise config files (needed for VMs with shared filesystems)
+  export MISE_YES=1
 
   check_not_root
   ensure_git
