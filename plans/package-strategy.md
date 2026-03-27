@@ -1,12 +1,94 @@
-# Package Strategy — 2026-03-27
+# ivn-term — Package & Implementation Strategy
 
 > Living reference. Add/remove as the tool list evolves.
+> Inspired by DHH's [omaterm](https://github.com/omacom-io/omaterm) + [omadots](https://github.com/omacom-io/omadots). Rebuilt from scratch around Homebrew and mise.
 
 ## The Mental Model
 
 - **Native** = things the OS needs to provide (build chain, services, kernel-level)
 - **Brew** = standalone CLI binaries (same binary regardless of project)
 - **mise** = anything with a version that matters (runtimes + the tools riding on those runtimes)
+- **Config-only** = config ships in repo, binary installed manually per environment
+
+---
+
+## Supported Platforms
+
+| Platform | Role | Notes |
+|----------|------|-------|
+| Arch-based Linux | Primary | Native packages via pacman |
+| Debian/Ubuntu-based Linux | Primary | Native packages via apt |
+| Red Hat/Fedora-based Linux | Primary | Native packages via dnf |
+| macOS | Secondary | Shell/config setup. No full provisioning. Useful for UTM VMs and daily laptop. |
+
+Primary use case: fresh Linux instances — physical boxes, VMs (OrbStack, UTM), VPS.
+
+---
+
+## Repo Structure
+
+```
+ivn-term/
+├── install.sh                    # Entry point: OS/platform detection, orchestration
+├── install/
+│   ├── native/
+│   │   ├── arch.sh              # pacman: system foundations only
+│   │   ├── debian.sh            # apt: system foundations only
+│   │   └── fedora.sh            # dnf: system foundations only
+│   ├── brew.sh                  # All Homebrew packages — one list, all platforms
+│   ├── mise.sh                  # Runtimes + AI/coding tools
+│   └── font.sh                  # Nerd Font install (platform-aware)
+├── config/
+│   ├── shell/
+│   │   ├── aliases              # Shared — sourced by bash and zsh
+│   │   ├── envs                 # Shared
+│   │   ├── functions            # Shared
+│   │   ├── inits                # Shared (eval statements for starship, zoxide, fzf, etc.)
+│   │   ├── inputrc              # Bash-specific (readline)
+│   │   └── zoptions             # Zsh-specific (setopt)
+│   ├── tmux/tmux.conf           # flexoki-dark palette
+│   ├── nvim/                    # LazyVim + flexoki-dark colorscheme
+│   ├── vim/                     # Vim config + flexoki-dark
+│   ├── helix/                   # Helix config + flexoki-dark (built-in theme)
+│   ├── starship.toml            # flexoki-dark compatible colors
+│   ├── git/config
+│   ├── mise/config.toml         # Global mise settings
+│   ├── yazi/                    # flexoki-dark theme
+│   ├── superfile/               # spf config
+│   ├── lazygit/config.yml       # flexoki-dark colors
+│   ├── btop/btop.conf           # flexoki-dark theme
+│   ├── sesh/                    # Sesh config
+│   └── ghostty/                 # Config-only: flexoki-dark. No binary installed.
+├── bin/
+│   ├── ivn-term-refresh         # Re-run installer (overwrites configs)
+│   ├── ivn-term-setup           # First-boot wizard: git identity, gh auth, tailscale
+│   ├── ivn-term-ssh             # SSH key-based auth setup + disable password auth
+│   └── ivn-term-theme           # Optional theme switcher for experimentation
+├── .bashrc                      # Sources config/shell/all
+└── .zshrc                       # Sources config/shell/all
+```
+
+---
+
+## Install Flow
+
+The orchestration sequence in `install.sh`:
+
+1. **Detect platform** — Linux distro (via `/etc/os-release`) or macOS. Set flags for what to run.
+2. **Run native script** (Linux only) — `install/native/{arch,debian,fedora}.sh`. Installs system foundations only (~15 packages).
+3. **Install Homebrew** — if not already present. Works on both Linux and macOS.
+4. **Run `install/brew.sh`** — one package list, identical on every platform. macOS also gets cask packages (font).
+5. **Install mise** — if not already present.
+6. **Run `install/mise.sh`** — runtimes (Node 22+, Bun, Python, Rust, Go, Zig, Ruby) + AI/coding tools. Identical everywhere.
+7. **Install Nerd Font** — `install/font.sh`. macOS: brew cask. Linux: download zip + fc-cache.
+8. **Deploy configs** — copy `config/` into `~/.config/`. Set up `.bashrc` / `.zshrc`.
+9. **Deploy bin scripts** — copy `bin/` to `~/.local/bin/`, make executable.
+10. **Shell choice** — ask which shell to set as default login shell (bash or zsh). Both configured regardless.
+11. **Interactive setup** (optional, via gum prompts) — git identity, GitHub CLI auth, Tailscale connection.
+
+### macOS differences
+
+On macOS, step 2 is skipped (no native packages needed — brew handles everything). Step 7 uses `brew install --cask` instead of manual download. Docker is assumed to be installed separately (Docker Desktop). Everything else is identical.
 
 ---
 
@@ -29,7 +111,6 @@ Only things that genuinely need distro integration.
 | libssl-dev | System library, build dependency |
 | libyaml | System library, Ruby build dependency |
 | kitty-terminfo | Terminal info, distro-specific paths |
-| ~~ghostty~~ | NOT installed by bootstrap. Config only — shipped in config/ghostty/ with flexoki-dark theme. Install binary manually if needed. |
 
 ---
 
@@ -37,7 +118,6 @@ Only things that genuinely need distro integration.
 
 | Package | Notes |
 |---------|-------|
-| ghostty (cask) | macOS only — Linux uses native packages above |
 | font-blex-mono-nerd-font (cask) | macOS only — IBM Plex Mono Nerd Font. Linux uses manual install below |
 
 ---
@@ -172,6 +252,59 @@ Tools where the config ships with the repo but the binary is NOT installed by th
 |------|----------------|-------|
 | ghostty | config/ghostty/ | Flexoki-dark theme. Install binary manually if needed. |
 | *(add more as they come to mind)* | | |
+
+---
+
+## Flexoki-Dark Theme Map
+
+Flexoki-dark is the default theme, baked into every config. No theme picker on first install.
+
+| Tool | Config file | How theme is applied |
+|------|------------|---------------------|
+| neovim | config/nvim/ | Colorscheme plugin + LazyVim config |
+| vim | config/vim/ | Colorscheme in vimrc |
+| helix | config/helix/config.toml | `theme = "flexoki_dark"` (built-in) |
+| tmux | config/tmux/tmux.conf | Status bar colors, pane borders using flexoki palette |
+| starship | config/starship.toml | Prompt segment colors matching flexoki palette |
+| yazi | config/yazi/ | Theme file with flexoki colors |
+| btop | config/btop/btop.conf | Color theme setting |
+| lazygit | config/lazygit/config.yml | Theme colors in config |
+| ghostty | config/ghostty/ | Color scheme in ghostty config (config-only — no binary) |
+| superfile | config/superfile/ | Theme config |
+
+The optional `ivn-term-theme` script allows switching themes for experimentation, but flexoki-dark is always the default.
+
+---
+
+## Bin Scripts
+
+All scripts use `gum` for interactive prompts. Installed to `~/.local/bin/`.
+
+| Script | Purpose |
+|--------|---------|
+| `ivn-term-refresh` | Re-run the installer to pick up new packages or overwrite configs. Prompts for confirmation. |
+| `ivn-term-setup` | First-boot wizard. Runs once (marker file). Prompts for: git identity, GitHub CLI auth (`gh auth login`), Tailscale connection. |
+| `ivn-term-ssh` | Add SSH public key for remote access. Optionally disables password auth and restarts sshd. |
+| `ivn-term-theme` | Switch Neovim colorscheme (and potentially other tools). Saves selection to `~/.config/ivn-term/nvim.theme`. Default: flexoki-dark. |
+
+Adapted from DHH's omaterm bin scripts. Renamed with `ivn-term-` prefix.
+
+---
+
+## Per-Project Overrides
+
+The bootstrap sets global defaults for all runtimes and tools. Per-project overrides are handled by mise via `.mise.toml` in any project directory. This means:
+- A project can pin a different Node version, Python version, or any runtime
+- Tool versions can be scoped to a project without affecting the global setup
+- No changes to the bootstrap needed — mise handles this natively
+
+---
+
+## AI/Coding Tool Context
+
+The AI tools serve two purposes:
+1. **Direct use** — claude-code, codex-cli, gemini-cli, opencode as standalone coding agents
+2. **Testing harnesses** — pi and oh-my-pi use OAuth from claude-code, codex-cli, and gemini-cli. They're installed because they provide powerful testing/harness capabilities alongside the primary agents.
 
 ---
 
