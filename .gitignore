@@ -1,0 +1,26 @@
+# Temp and scratch files
+tmp/
+
+# AI agent working files
+.claude/settings.local.json
+progress.txt
+.last-branch
+.task_outputs/
+
+# Ralph loop artifacts (temporary, per-feature)
+prd.json
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
