@@ -24,6 +24,23 @@ error()   { printf "${_red}[error]${_reset} %s\n" "$*" >&2; }
 step()    { printf "\n${_bold}==> %s${_reset}\n" "$*" >&2; }
 
 # ---------------------------------------------------------------------------
+# ERR trap — step-level failure reporting
+# ---------------------------------------------------------------------------
+
+CURRENT_STEP=""
+CURRENT_HINT=""
+
+on_error() {
+  if [[ -n "$CURRENT_STEP" ]]; then
+    error "Failed during: $CURRENT_STEP"
+    if [[ -n "$CURRENT_HINT" ]]; then
+      error "$CURRENT_HINT"
+    fi
+  fi
+}
+trap on_error ERR
+
+# ---------------------------------------------------------------------------
 # Utility
 # ---------------------------------------------------------------------------
 
@@ -153,12 +170,16 @@ check_not_root() {
 # ---------------------------------------------------------------------------
 
 step_01_detect_platform() {
+  CURRENT_STEP="Step 1/11 — Detecting platform"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 1/11 — Detecting platform"
   detect_platform
   success "Platform: $PLATFORM | Distro: $DISTRO"
 }
 
 step_02_native_packages() {
+  CURRENT_STEP="Step 2/11 — Native packages"
+  CURRENT_HINT="You can re-run this step with: bash $IVN_TERM_DIR/install/native/${DISTRO}.sh"
   step "Step 2/11 — Native packages"
   if [[ "$PLATFORM" == "macos" ]]; then
     info "Skipping native packages on macOS (brew handles everything)"
@@ -176,6 +197,8 @@ step_02_native_packages() {
 }
 
 step_03_install_homebrew() {
+  CURRENT_STEP="Step 3/11 — Homebrew"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 3/11 — Homebrew"
   if command_exists brew; then
     success "Homebrew already installed"
@@ -200,6 +223,8 @@ step_03_install_homebrew() {
 }
 
 step_04_brew_packages() {
+  CURRENT_STEP="Step 4/11 — Brew packages"
+  CURRENT_HINT="You can re-run this step with: bash $IVN_TERM_DIR/install/brew.sh"
   step "Step 4/11 — Brew packages"
   local script="$IVN_TERM_DIR/install/brew.sh"
   if [[ -f "$script" ]]; then
@@ -212,6 +237,8 @@ step_04_brew_packages() {
 }
 
 step_05_install_mise() {
+  CURRENT_STEP="Step 5/11 — mise"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 5/11 — mise"
   if command_exists mise; then
     success "mise already installed"
@@ -231,6 +258,8 @@ step_05_install_mise() {
 }
 
 step_06_mise_runtimes() {
+  CURRENT_STEP="Step 6/11 — mise runtimes"
+  CURRENT_HINT="You can re-run this step with: bash $IVN_TERM_DIR/install/mise.sh"
   step "Step 6/11 — mise runtimes"
   local script="$IVN_TERM_DIR/install/mise.sh"
   if [[ -f "$script" ]]; then
@@ -243,6 +272,8 @@ step_06_mise_runtimes() {
 }
 
 step_07_nerd_font() {
+  CURRENT_STEP="Step 7/11 — Nerd Font"
+  CURRENT_HINT="You can re-run this step with: bash $IVN_TERM_DIR/install/font.sh"
   step "Step 7/11 — Nerd Font"
   local script="$IVN_TERM_DIR/install/font.sh"
   if [[ -f "$script" ]]; then
@@ -255,6 +286,8 @@ step_07_nerd_font() {
 }
 
 step_08_deploy_configs() {
+  CURRENT_STEP="Step 8/11 — Deploy configs"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 8/11 — Deploy configs"
   local config_src="$IVN_TERM_DIR/config"
 
@@ -294,6 +327,8 @@ step_08_deploy_configs() {
 }
 
 step_09_deploy_bin() {
+  CURRENT_STEP="Step 9/11 — Deploy bin scripts"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 9/11 — Deploy bin scripts"
   local bin_src="$IVN_TERM_DIR/bin"
 
@@ -315,6 +350,8 @@ step_09_deploy_bin() {
 }
 
 step_10_shell_choice() {
+  CURRENT_STEP="Step 10/11 — Default shell"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 10/11 — Default shell"
 
   local current_shell
@@ -372,6 +409,8 @@ step_10_shell_choice() {
 }
 
 step_11_interactive_setup() {
+  CURRENT_STEP="Step 11/11 — Interactive setup"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   step "Step 11/11 — Interactive setup"
 
   # Non-interactive override (for automated testing)
@@ -423,8 +462,16 @@ main() {
   # Auto-trust mise config files (needed for VMs with shared filesystems)
   export MISE_YES=1
 
+  CURRENT_STEP="Pre-flight — root check"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   check_not_root
+
+  CURRENT_STEP="Pre-flight — ensuring git"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   ensure_git
+
+  CURRENT_STEP="Pre-flight — resolving repo directory"
+  CURRENT_HINT="Re-run the full installer — completed steps will be skipped."
   resolve_repo_dir
 
   step_01_detect_platform
