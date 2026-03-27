@@ -10,10 +10,10 @@ This is a shell-based project. No build step.
 
 ```bash
 # Run the installer (on a fresh box)
-curl -fsSL https://raw.githubusercontent.com/YOUR_USER/ivn-term/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/imrellx/ivn-term/main/install.sh | bash
 
 # Or clone and run locally
-git clone https://github.com/YOUR_USER/ivn-term.git
+git clone https://github.com/imrellx/ivn-term.git
 cd ivn-term
 ./install.sh
 ```

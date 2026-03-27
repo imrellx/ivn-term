@@ -5,13 +5,13 @@ Personal terminal bootstrap -- one script to provision a complete terminal envir
 Inspired by DHH's [omaterm](https://github.com/omacom-io/omaterm) / [omadots](https://github.com/omacom-io/omadots). Rebuilt around a four-tier package strategy: native, Homebrew, mise, and config-only.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USER/ivn-term/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/imrellx/ivn-term/main/install.sh | bash
 ```
 
 Or clone and run locally:
 
 ```bash
-git clone https://github.com/YOUR_USER/ivn-term.git
+git clone https://github.com/imrellx/ivn-term.git
 cd ivn-term
 ./install.sh
 ```

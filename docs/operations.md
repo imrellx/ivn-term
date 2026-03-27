@@ -23,7 +23,7 @@ Day-2 operations: how to work with your ivn-term environment after initial setup
 ### Option A: curl one-liner (fresh box, no clone)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USER/ivn-term/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/imrellx/ivn-term/main/install.sh | bash
 ```
 
 This clones the repo to `~/.ivn-term` and runs the full installer.
@@ -31,7 +31,7 @@ This clones the repo to `~/.ivn-term` and runs the full installer.
 ### Option B: clone and run locally
 
 ```bash
-git clone https://github.com/YOUR_USER/ivn-term.git ~/.ivn-term
+git clone https://github.com/imrellx/ivn-term.git ~/.ivn-term
 cd ~/.ivn-term
 ./install.sh
 ```

@@ -121,7 +121,7 @@ resolve_repo_dir() {
     git -C "$clone_target" pull --ff-only || warn "git pull failed — using existing checkout"
   else
     info "Cloning ivn-term to $clone_target"
-    git clone https://github.com/YOUR_USER/ivn-term.git "$clone_target"
+    git clone https://github.com/imrellx/ivn-term.git "$clone_target"
   fi
   IVN_TERM_DIR="$clone_target"
   export IVN_TERM_DIR
