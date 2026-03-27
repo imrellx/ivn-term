@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ivn-term-setup — first-boot wizard
+
+MARKER_DIR="$HOME/.config/ivn-term"
+MARKER_FILE="$MARKER_DIR/.setup-done"
+
+if [[ -f "$MARKER_FILE" ]]; then
+  echo "Setup already completed. Delete $MARKER_FILE to re-run."
+  if command -v gum &>/dev/null; then
+    gum confirm "Run setup again?" || exit 0
+  else
+    read -rp "Run again? [y/N]: " ans
+    [[ "$ans" =~ ^[yY] ]] || exit 0
+  fi
+fi
+
+mkdir -p "$MARKER_DIR"
+
+echo "=== ivn-term first-boot setup ==="
+echo ""
+
+# 1. Git identity
+echo "--- Git Identity ---"
+if command -v gum &>/dev/null; then
+  git_name=$(gum input --placeholder "Full name" --prompt "Git name: ")
+  git_email=$(gum input --placeholder "you@example.com" --prompt "Git email: ")
+else
+  read -rp "Git name: " git_name
+  read -rp "Git email: " git_email
+fi
+
+if [[ -n "$git_name" ]]; then
+  git config --global user.name "$git_name"
+  echo "Set git user.name = $git_name"
+fi
+if [[ -n "$git_email" ]]; then
+  git config --global user.email "$git_email"
+  echo "Set git user.email = $git_email"
+fi
+
+# 2. GitHub CLI
+echo ""
+echo "--- GitHub CLI ---"
+if command -v gh &>/dev/null; then
+  if command -v gum &>/dev/null; then
+    if gum confirm "Authenticate with GitHub CLI?"; then
+      gh auth login
+    fi
+  else
+    read -rp "Authenticate with GitHub CLI? [y/N]: " ans
+    [[ "$ans" =~ ^[yY] ]] && gh auth login
+  fi
+else
+  echo "gh not found — skipping GitHub CLI auth"
+fi
+
+# 3. Tailscale
+echo ""
+echo "--- Tailscale ---"
+if command -v tailscale &>/dev/null; then
+  if command -v gum &>/dev/null; then
+    if gum confirm "Connect to Tailscale?"; then
+      sudo tailscale up
+    fi
+  else
+    read -rp "Connect to Tailscale? [y/N]: " ans
+    [[ "$ans" =~ ^[yY] ]] && sudo tailscale up
+  fi
+else
+  echo "tailscale not found — skipping"
+fi
+
+# Mark as done
+touch "$MARKER_FILE"
+echo ""
+echo "Setup complete! Marker saved to $MARKER_FILE"

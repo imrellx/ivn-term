@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ivn-term-refresh — re-run the installer
+
+if ! command -v gum &>/dev/null; then
+  echo "gum not found — install via brew first" >&2
+  exit 1
+fi
+
+gum confirm "Re-run ivn-term installer? This will update packages and overwrite configs." || exit 0
+
+# Find the install script
+IVN_TERM_DIR="${IVN_TERM_DIR:-$HOME/.ivn-term}"
+
+if [[ ! -f "$IVN_TERM_DIR/install.sh" ]]; then
+  echo "install.sh not found at $IVN_TERM_DIR/install.sh" >&2
+  echo "Set IVN_TERM_DIR or clone ivn-term to ~/.ivn-term" >&2
+  exit 1
+fi
+
+# Pull latest if it's a git repo
+if [[ -d "$IVN_TERM_DIR/.git" ]]; then
+  echo "Pulling latest changes..."
+  git -C "$IVN_TERM_DIR" pull --ff-only || echo "Warning: pull failed, using existing version"
+fi
+
+exec bash "$IVN_TERM_DIR/install.sh"

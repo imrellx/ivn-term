@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ivn-term-theme — switch Neovim colorscheme
+
+THEME_DIR="$HOME/.config/ivn-term"
+THEME_FILE="$THEME_DIR/nvim.theme"
+DEFAULT_THEME="flexoki-dark"
+
+THEMES=(
+  flexoki-dark
+  tokyonight
+  catppuccin
+  gruvbox
+  rose-pine
+  nord
+  kanagawa
+  everforest
+  nightfox
+  onedark
+  dracula
+  solarized-osaka
+)
+
+mkdir -p "$THEME_DIR"
+
+# Show current theme
+current="${DEFAULT_THEME}"
+if [[ -f "$THEME_FILE" ]]; then
+  current="$(cat "$THEME_FILE")"
+fi
+echo "Current theme: $current"
+
+# Pick new theme
+if command -v gum &>/dev/null; then
+  choice=$(gum choose "${THEMES[@]}")
+else
+  echo "Available themes:"
+  for i in "${!THEMES[@]}"; do
+    echo "  $((i+1)). ${THEMES[$i]}"
+  done
+  read -rp "Choose (number): " num
+  choice="${THEMES[$((num-1))]}"
+fi
+
+if [[ -n "$choice" ]]; then
+  echo "$choice" > "$THEME_FILE"
+  echo "Theme set to: $choice"
+  echo "Restart Neovim to apply."
+fi

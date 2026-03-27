@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ivn-term-ssh — SSH key auth setup
+
+echo "=== SSH Key Setup ==="
+
+# Add public key
+echo ""
+if command -v gum &>/dev/null; then
+  pubkey=$(gum input --placeholder "ssh-ed25519 AAAA..." --prompt "Paste your SSH public key: " --width 80)
+else
+  read -rp "Paste your SSH public key: " pubkey
+fi
+
+if [[ -n "$pubkey" ]]; then
+  mkdir -p ~/.ssh
+  chmod 700 ~/.ssh
+
+  if grep -qF "$pubkey" ~/.ssh/authorized_keys 2>/dev/null; then
+    echo "Key already in authorized_keys"
+  else
+    echo "$pubkey" >> ~/.ssh/authorized_keys
+    chmod 600 ~/.ssh/authorized_keys
+    echo "Key added to ~/.ssh/authorized_keys"
+  fi
+fi
+
+# Optionally disable password auth
+echo ""
+if command -v gum &>/dev/null; then
+  disable_pass=$(gum confirm "Disable SSH password authentication?" && echo "yes" || echo "no")
+else
+  read -rp "Disable SSH password auth? [y/N]: " ans
+  disable_pass=$([[ "$ans" =~ ^[yY] ]] && echo "yes" || echo "no")
+fi
+
+if [[ "$disable_pass" == "yes" ]]; then
+  SSHD_CONFIG="/etc/ssh/sshd_config"
+  if [[ -f "$SSHD_CONFIG" ]]; then
+    sudo sed -i.bak 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' "$SSHD_CONFIG"
+    sudo sed -i 's/^#\?ChallengeResponseAuthentication.*/ChallengeResponseAuthentication no/' "$SSHD_CONFIG"
+    echo "Password auth disabled in $SSHD_CONFIG"
+
+    # Restart sshd
+    if command -v systemctl &>/dev/null; then
+      sudo systemctl restart sshd
+      echo "sshd restarted"
+    elif [[ "$(uname -s)" == "Darwin" ]]; then
+      sudo launchctl kickstart -k system/com.openssh.sshd 2>/dev/null || echo "Note: restart sshd manually on macOS"
+    fi
+  else
+    echo "Warning: $SSHD_CONFIG not found"
+  fi
+fi
+
+echo ""
+echo "SSH setup complete."
