@@ -7,4 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- Main `install.sh` entry point — detects platform, orchestrates full 11-step install flow
+- Main `install.sh` orchestrator — platform detection, 11-step install flow, curl-pipe support
+- Native package scripts for Arch, Debian, and Fedora (`install/native/`)
+- Homebrew install script with 26 formulae (`install/brew.sh`)
+- mise install script for 8 runtimes + 6 AI/coding tools (`install/mise.sh`)
+- Nerd Font installer for BlexMono — brew cask on macOS, manual on Linux (`install/font.sh`)
+- Shell config layer — shared aliases, envs, functions, inits for bash + zsh
+- Tool configs with ANSI passthrough theming (tmux, starship, btop, lazygit, yazi)
+- Neovim config — LazyVim + flexoki-dark colorscheme + transparency plugin
+- Ghostty config (config-only) — flexoki-dark ANSI palette definition
+- Configs for helix, vim, git, mise, sesh, superfile, opencode
+- Bin utility scripts: ivn-term-refresh, ivn-term-setup, ivn-term-ssh, ivn-term-theme
