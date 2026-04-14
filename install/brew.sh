@@ -57,7 +57,6 @@ PACKAGES=(
   uv
   ruff
   ty
-  zig
 
   # Network
   tailscale
