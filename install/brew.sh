@@ -23,7 +23,6 @@ esac
 
 PACKAGES=(
   # Shell & terminal
-  zsh
   starship
   fzf
   eza

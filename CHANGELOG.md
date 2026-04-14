@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Removed `zig` from brew.sh — already managed by mise as a runtime, was duplicated in both
+- Removed `zsh` from brew.sh — already installed via native packages on Linux, built-in on macOS
+- Updated package-strategy.md: resolved Zig TBD (→ mise), zsh placement (→ native)
+
 ### Added
 - Main `install.sh` orchestrator — platform detection, 11-step install flow, curl-pipe support
 - Native package scripts for Arch, Debian, and Fedora (`install/native/`)
